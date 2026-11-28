@@ -25,7 +25,8 @@ type Item = { kind: "page"; page: PageEntry } | { kind: "player"; p: PlayerProje
  */
 export function GlobalSearch({ pages, open, onClose }: { pages: PageEntry[]; open: boolean; onClose: () => void }) {
   useScrollLock(open);
-  const { data } = useQuery(analysisQuery);
+  // a lista de atletas só é baixada quando a busca é aberta
+  const { data } = useQuery({ ...analysisQuery, enabled: open });
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -44,7 +45,12 @@ export function GlobalSearch({ pages, open, onClose }: { pages: PageEntry[]; ope
     const a = data?.analysis;
     const nq = norm(q);
     if (!nq) {
-      const top = a ? [...a.players].filter((p) => p.posicaoId !== 6 && p.matchId != null).sort((x, y) => y.xP - x.xP).slice(0, 5) : [];
+      const top = a
+        ? [...a.players]
+            .filter((p) => p.posicaoId !== 6 && p.matchId != null)
+            .sort((x, y) => y.xP - x.xP)
+            .slice(0, 5)
+        : [];
       return [...pages.slice(0, 5).map((page) => ({ kind: "page" as const, page })), ...top.map((p) => ({ kind: "player" as const, p }))];
     }
     const pg = pages

@@ -23,32 +23,32 @@ export const analysisQuery = queryOptions({
   refetchOnWindowFocus: true,
 });
 
-export const mudancasQuery = queryOptions({
-  queryKey: ["mudancas"],
-  queryFn: () => fetchMudancas(),
-  staleTime: 60_000,
-  refetchInterval: 3 * 60_000,
+/** Só o resumo da rodada (para a barra do topo): leve, sem os atletas. */
+export type MetaPayload = { meta: AnalysisPayload["meta"]; updatedAt: string };
+export const metaQuery = queryOptions({
+  queryKey: ["meta-rodada"],
+  queryFn: async (): Promise<MetaPayload> => {
+    if (typeof window === "undefined") {
+      const a = await fetchAnalysis();
+      return { meta: a.meta, updatedAt: a.analysis.updatedAt };
+    }
+    const res = await fetch("/api/meta", { headers: { Accept: "application/json" } });
+    const body = (await res.json()) as MetaPayload & { error?: string };
+    if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
+    return body;
+  },
+  staleTime: 2 * 60_000,
+  refetchInterval: 5 * 60_000,
+  refetchOnWindowFocus: true,
 });
 
-export const backtestQuery = queryOptions({
-  queryKey: ["backtest"],
-  queryFn: () => fetchBacktest(),
-  staleTime: 60 * 60_000,
-  refetchOnWindowFocus: false,
-});
+export const mudancasQuery = queryOptions({ queryKey: ["mudancas"], queryFn: () => fetchMudancas(), staleTime: 60_000, refetchInterval: 3 * 60_000 });
 
-export const liveQuery = queryOptions({
-  queryKey: ["live"],
-  queryFn: () => fetchLive(),
-  refetchInterval: 2 * 60_000,
-  staleTime: 60_000,
-});
+export const backtestQuery = queryOptions({ queryKey: ["backtest"], queryFn: () => fetchBacktest(), staleTime: 60 * 60_000, refetchOnWindowFocus: false });
 
-export const newsQuery = queryOptions({
-  queryKey: ["news"],
-  queryFn: () => fetchNews({ data: {} }),
-  staleTime: 5 * 60_000,
-});
+export const liveQuery = queryOptions({ queryKey: ["live"], queryFn: () => fetchLive(), refetchInterval: 2 * 60_000, staleTime: 60_000 });
+
+export const newsQuery = queryOptions({ queryKey: ["news"], queryFn: () => fetchNews({ data: {} }), staleTime: 5 * 60_000 });
 
 export function useAnalysis() {
   return useQuery(analysisQuery);

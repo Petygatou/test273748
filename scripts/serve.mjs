@@ -6,6 +6,7 @@ import { extname, join, normalize } from "node:path";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants, createBrotliCompress, createGzip, gzipSync } from "node:zlib";
+import { aplicarLanding, camposSalvos } from "./landing.mjs";
 
 process.env.NODE_ENV ??= "production";
 const root = fileURLToPath(new URL("../dist/client/", import.meta.url));
@@ -73,6 +74,14 @@ createServer(async (req, res) => {
       if (f?.redirect) {
         res.writeHead(301, { Location: f.redirect + url.search });
         return res.end();
+      }
+      // landing page: entra com o que o admin editou no painel (?original=1 → como está no arquivo)
+      if (f && f.file.endsWith(join("landing", "index.html")) && !url.searchParams.has("original")) {
+        const html = aplicarLanding(readFileSync(f.file, "utf8"), camposSalvos());
+        const enc = encodingFor(req, "text/html");
+        const buf = enc === "br" ? brotliCompressSync(html, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }) : enc === "gzip" ? gzipSync(html) : Buffer.from(html);
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Content-Length": buf.length, "Cache-Control": "no-cache", Vary: "Accept-Encoding", ...(enc ? { "Content-Encoding": enc } : {}) });
+        return res.end(req.method === "HEAD" ? undefined : buf);
       }
       if (f) {
         const type = TYPES[extname(f.file)] ?? "application/octet-stream";
