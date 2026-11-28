@@ -32,12 +32,15 @@ import { Route as ApiDiagnosticoRouteImport } from './routes/api/diagnostico'
 import { Route as ApiEventsRouteImport } from './routes/api/events'
 import { Route as ApiFotoRouteImport } from './routes/api/foto'
 import { Route as ApiImportarRouteImport } from './routes/api/importar'
+import { Route as ApiLandingImagemRouteImport } from './routes/api/landing-imagem'
 import { Route as ApiMediaRouteImport } from './routes/api/media'
+import { Route as ApiMetaRouteImport } from './routes/api/meta'
 import { Route as ApiSaudeRouteImport } from './routes/api/saude'
 import { Route as ApiUploadRouteImport } from './routes/api/upload'
 import { Route as ApiVitrineRouteImport } from './routes/api/vitrine'
 import { Route as JogadorIdRouteImport } from './routes/jogador.$id'
 import { Route as MediaFileRouteImport } from './routes/media/$file'
+import { Route as ApiLandingImagemNomeRouteImport } from './routes/api/landing-imagem.$nome'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -154,9 +157,19 @@ const ApiImportarRoute = ApiImportarRouteImport.update({
   path: '/api/importar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLandingImagemRoute = ApiLandingImagemRouteImport.update({
+  id: '/api/landing-imagem',
+  path: '/api/landing-imagem',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMediaRoute = ApiMediaRouteImport.update({
   id: '/api/media',
   path: '/api/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMetaRoute = ApiMetaRouteImport.update({
+  id: '/api/meta',
+  path: '/api/meta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSaudeRoute = ApiSaudeRouteImport.update({
@@ -184,6 +197,11 @@ const MediaFileRoute = MediaFileRouteImport.update({
   path: '/media/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLandingImagemNomeRoute = ApiLandingImagemNomeRouteImport.update({
+  id: '/$nome',
+  path: '/$nome',
+  getParentRoute: () => ApiLandingImagemRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -209,12 +227,15 @@ export interface FileRoutesByFullPath {
   '/api/events': typeof ApiEventsRoute
   '/api/foto': typeof ApiFotoRoute
   '/api/importar': typeof ApiImportarRoute
+  '/api/landing-imagem': typeof ApiLandingImagemRouteWithChildren
   '/api/media': typeof ApiMediaRoute
+  '/api/meta': typeof ApiMetaRoute
   '/api/saude': typeof ApiSaudeRoute
   '/api/upload': typeof ApiUploadRoute
   '/api/vitrine': typeof ApiVitrineRoute
   '/jogador/$id': typeof JogadorIdRoute
   '/media/$file': typeof MediaFileRoute
+  '/api/landing-imagem/$nome': typeof ApiLandingImagemNomeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -240,12 +261,15 @@ export interface FileRoutesByTo {
   '/api/events': typeof ApiEventsRoute
   '/api/foto': typeof ApiFotoRoute
   '/api/importar': typeof ApiImportarRoute
+  '/api/landing-imagem': typeof ApiLandingImagemRouteWithChildren
   '/api/media': typeof ApiMediaRoute
+  '/api/meta': typeof ApiMetaRoute
   '/api/saude': typeof ApiSaudeRoute
   '/api/upload': typeof ApiUploadRoute
   '/api/vitrine': typeof ApiVitrineRoute
   '/jogador/$id': typeof JogadorIdRoute
   '/media/$file': typeof MediaFileRoute
+  '/api/landing-imagem/$nome': typeof ApiLandingImagemNomeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -272,12 +296,15 @@ export interface FileRoutesById {
   '/api/events': typeof ApiEventsRoute
   '/api/foto': typeof ApiFotoRoute
   '/api/importar': typeof ApiImportarRoute
+  '/api/landing-imagem': typeof ApiLandingImagemRouteWithChildren
   '/api/media': typeof ApiMediaRoute
+  '/api/meta': typeof ApiMetaRoute
   '/api/saude': typeof ApiSaudeRoute
   '/api/upload': typeof ApiUploadRoute
   '/api/vitrine': typeof ApiVitrineRoute
   '/jogador/$id': typeof JogadorIdRoute
   '/media/$file': typeof MediaFileRoute
+  '/api/landing-imagem/$nome': typeof ApiLandingImagemNomeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -305,12 +332,15 @@ export interface FileRouteTypes {
     | '/api/events'
     | '/api/foto'
     | '/api/importar'
+    | '/api/landing-imagem'
     | '/api/media'
+    | '/api/meta'
     | '/api/saude'
     | '/api/upload'
     | '/api/vitrine'
     | '/jogador/$id'
     | '/media/$file'
+    | '/api/landing-imagem/$nome'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -336,12 +366,15 @@ export interface FileRouteTypes {
     | '/api/events'
     | '/api/foto'
     | '/api/importar'
+    | '/api/landing-imagem'
     | '/api/media'
+    | '/api/meta'
     | '/api/saude'
     | '/api/upload'
     | '/api/vitrine'
     | '/jogador/$id'
     | '/media/$file'
+    | '/api/landing-imagem/$nome'
   id:
     | '__root__'
     | '/'
@@ -367,12 +400,15 @@ export interface FileRouteTypes {
     | '/api/events'
     | '/api/foto'
     | '/api/importar'
+    | '/api/landing-imagem'
     | '/api/media'
+    | '/api/meta'
     | '/api/saude'
     | '/api/upload'
     | '/api/vitrine'
     | '/jogador/$id'
     | '/media/$file'
+    | '/api/landing-imagem/$nome'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -399,7 +435,9 @@ export interface RootRouteChildren {
   ApiEventsRoute: typeof ApiEventsRoute
   ApiFotoRoute: typeof ApiFotoRoute
   ApiImportarRoute: typeof ApiImportarRoute
+  ApiLandingImagemRoute: typeof ApiLandingImagemRouteWithChildren
   ApiMediaRoute: typeof ApiMediaRoute
+  ApiMetaRoute: typeof ApiMetaRoute
   ApiSaudeRoute: typeof ApiSaudeRoute
   ApiUploadRoute: typeof ApiUploadRoute
   ApiVitrineRoute: typeof ApiVitrineRoute
@@ -570,11 +608,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiImportarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/landing-imagem': {
+      id: '/api/landing-imagem'
+      path: '/api/landing-imagem'
+      fullPath: '/api/landing-imagem'
+      preLoaderRoute: typeof ApiLandingImagemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/media': {
       id: '/api/media'
       path: '/api/media'
       fullPath: '/api/media'
       preLoaderRoute: typeof ApiMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/meta': {
+      id: '/api/meta'
+      path: '/api/meta'
+      fullPath: '/api/meta'
+      preLoaderRoute: typeof ApiMetaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/saude': {
@@ -612,8 +664,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaFileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/landing-imagem/$nome': {
+      id: '/api/landing-imagem/$nome'
+      path: '/$nome'
+      fullPath: '/api/landing-imagem/$nome'
+      preLoaderRoute: typeof ApiLandingImagemNomeRouteImport
+      parentRoute: typeof ApiLandingImagemRoute
+    }
   }
 }
+
+interface ApiLandingImagemRouteChildren {
+  ApiLandingImagemNomeRoute: typeof ApiLandingImagemNomeRoute
+}
+
+const ApiLandingImagemRouteChildren: ApiLandingImagemRouteChildren = {
+  ApiLandingImagemNomeRoute: ApiLandingImagemNomeRoute,
+}
+
+const ApiLandingImagemRouteWithChildren =
+  ApiLandingImagemRoute._addFileChildren(ApiLandingImagemRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -639,7 +709,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiEventsRoute: ApiEventsRoute,
   ApiFotoRoute: ApiFotoRoute,
   ApiImportarRoute: ApiImportarRoute,
+  ApiLandingImagemRoute: ApiLandingImagemRouteWithChildren,
   ApiMediaRoute: ApiMediaRoute,
+  ApiMetaRoute: ApiMetaRoute,
   ApiSaudeRoute: ApiSaudeRoute,
   ApiUploadRoute: ApiUploadRoute,
   ApiVitrineRoute: ApiVitrineRoute,

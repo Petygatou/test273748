@@ -576,6 +576,14 @@ export interface ConfigPagamentoRow {
   planos?: PlanoRow[];
   atualizadoEm: string;
 }
+/** Landing page editada no Painel ADM (id fixo "landing"). Lida também por scripts/landing.mjs. */
+export interface ConfigLandingRow {
+  id: string;
+  /** t12 = texto, i3 = imagem, h2 = link, checkout = botões de assinar, whatsapp = camisa */
+  campos: Record<string, string>;
+  atualizadoEm: string;
+  por: string;
+}
 export interface PlanoRow {
   id: string;
   nome: string;
@@ -613,6 +621,7 @@ export const db = {
   adminsExtras: new Collection<AdminExtraRow>("admins-extras", "users"),
   eventosPagamento: new Collection<EventoPagamentoRow>("eventos-pagamento", "assinaturas"),
   configPagamento: new Collection<ConfigPagamentoRow>("config-pagamento", "assinaturas"),
+  configLanding: new Collection<ConfigLandingRow>("config-landing"),
 };
 
 export function newId(): string {

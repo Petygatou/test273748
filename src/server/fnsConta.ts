@@ -234,3 +234,26 @@ export const adminMudarAdminFn = createServerFn({ method: "POST" })
     mudarAdmin(requireAdmin(), data.email, data.acao);
     return { ok: true };
   });
+
+/* ------------------------------ landing page (admin) ------------------------------ */
+
+export const adminLandingFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { requireAdmin } = await import("./auth");
+  requireAdmin();
+  const { campos } = await import("./landing");
+  return { campos: campos() };
+});
+
+export const salvarLandingFn = createServerFn({ method: "POST" })
+  .validator((d: unknown) => {
+    const c = obj(obj(d).campos);
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(c).slice(0, 400)) out[s(k, 20)] = s(v, 2000);
+    return { campos: out };
+  })
+  .handler(async ({ data }) => {
+    const { requireAdmin } = await import("./auth");
+    const admin = requireAdmin();
+    const { salvar } = await import("./landing");
+    return { campos: salvar(data.campos, admin.id) };
+  });

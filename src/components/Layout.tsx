@@ -1,11 +1,31 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Activity, BarChart3, Bot, ChevronDown, CircleHelp, ClipboardList, Crown, FlaskConical, Goal, House, LayoutGrid, Newspaper, Radio, Search, Shield, Shirt, Swords, Trophy, Users } from "lucide-react";
+import {
+  Activity,
+  BarChart3,
+  Bot,
+  ChevronDown,
+  CircleHelp,
+  ClipboardList,
+  Crown,
+  FlaskConical,
+  Goal,
+  House,
+  LayoutGrid,
+  Newspaper,
+  Radio,
+  Search,
+  Shield,
+  Shirt,
+  Swords,
+  Trophy,
+  Users,
+} from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "../lib/auth";
 import { AI_ENABLED } from "../lib/features";
 import { countdown, timeAgo } from "../lib/format";
-import { analysisQuery, liveQuery, mudancasQuery } from "../lib/queries";
+import { analysisQuery, liveQuery, metaQuery, mudancasQuery } from "../lib/queries";
 import { useRealtime } from "../lib/realtime";
 import { Avatar } from "./avatars";
 import { GlobalSearch, type PageEntry } from "./GlobalSearch";
@@ -139,7 +159,7 @@ function Logo() {
 }
 
 export function SyncBar() {
-  const { data, isLoading, isError } = useQuery(analysisQuery);
+  const { data, isLoading, isError } = useQuery(metaQuery);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30_000);
@@ -171,14 +191,14 @@ export function SyncBar() {
           <FlaskConical size={12} aria-hidden /> Demonstração
         </span>
       ) : null}
-      <span className="hidden text-[var(--color-ink-3)] sm:inline">atualizado {timeAgo(data.analysis.updatedAt)}</span>
+      <span className="hidden text-[var(--color-ink-3)] sm:inline">atualizado {timeAgo(data.updatedAt)}</span>
     </div>
   );
 }
 
 /** Explica, em linguagem simples, por que o site está em demonstração. */
 function DemoNotice() {
-  const { data } = useQuery(analysisQuery);
+  const { data } = useQuery(metaQuery);
   const [open, setOpen] = useState(false);
   if (data?.meta.source !== "demo") return null;
   const motivo = data.meta.motivoDemo;
@@ -278,7 +298,9 @@ function AdminButton({ ativo }: { ativo: boolean }) {
     >
       <Shield size={17} />
       {n > 0 && (
-        <span className={`tabular absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-[var(--color-page)] ${alerta ? "bg-[var(--color-critical)]" : "bg-[var(--color-warning)] text-[#1a0a00]"}`}>
+        <span
+          className={`tabular absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-[var(--color-page)] ${alerta ? "bg-[var(--color-critical)]" : "bg-[var(--color-warning)] text-[#1a0a00]"}`}
+        >
           {n > 9 ? "9+" : n}
         </span>
       )}
@@ -307,7 +329,7 @@ function Shell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   // o servidor avisa quando algo mudou (status de atleta, mercado, notícia): atualiza tudo sem recarregar
   useRealtime(["dados"], () => {
-    for (const q of [analysisQuery, liveQuery, mudancasQuery]) void qc.invalidateQueries({ queryKey: q.queryKey });
+    for (const q of [analysisQuery, metaQuery, liveQuery, mudancasQuery]) void qc.invalidateQueries({ queryKey: q.queryKey });
     void qc.invalidateQueries({ queryKey: ["backtest"] });
   });
   // pagamento confirmado pela Cakto (ou cortesia do admin): libera a página na hora
@@ -325,7 +347,7 @@ function Shell({ children }: { children: ReactNode }) {
   // atalhos de teclado: "/" ou Ctrl/Cmd+K abrem a busca
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = e.target instanceof HTMLElement && (e.target.closest("input, textarea, select, [contenteditable=true]") != null);
+      const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable=true]") != null;
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
         e.preventDefault();
         setSearchOpen(true);
@@ -412,7 +434,8 @@ function Shell({ children }: { children: ReactNode }) {
                 {s.label}
               </Link>
             ))}
-            <p className="col-span-full mt-3 text-xs text-[var(--color-ink-3)]">Tropa — o site da mitagem. Projeções do nosso modelo estatístico; não é afiliado à Globo nem ao Cartola FC. Fórmula de valorização (mínimo para valorizar):{" "}
+            <p className="col-span-full mt-3 text-xs text-[var(--color-ink-3)]">
+              Tropa — o site da mitagem. Projeções do nosso modelo estatístico; não é afiliado à Globo nem ao Cartola FC. Fórmula de valorização (mínimo para valorizar):{" "}
               <a href="https://x.com/canalitico" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-ink)]">
                 CartolaAnalítico
               </a>
@@ -423,7 +446,11 @@ function Shell({ children }: { children: ReactNode }) {
       </footer>
 
       {/* celular: a única navegação — 4 atalhos + Menu */}
-      <nav data-tour="nav" className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-line)] bg-[var(--color-surface-1)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden" aria-label="Atalhos">
+      <nav
+        data-tour="nav"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-line)] bg-[var(--color-surface-1)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        aria-label="Atalhos"
+      >
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {MOBILE.map((to) => {
             const s = SECTIONS.find((x) => x.to === to)!;
