@@ -1,11 +1,19 @@
 /// <reference types="vite/client" />
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
-import { HeadContent, Link, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import { HeadContent, Link, Outlet, Scripts, createRootRouteWithContext, redirect } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Layout } from "../components/Layout";
+import { acessoQuery, paginaLivre } from "../lib/acesso";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // visitante sem login numa página paga (link compartilhado, anúncio): vai para a landing page,
+  // que é a página de venda. Quem tem conta continua no app (sem assinatura, vê o convite para assinar).
+  beforeLoad: async ({ context, location }) => {
+    if (paginaLivre(location.pathname)) return;
+    const a = await context.queryClient.fetchQuery(acessoQuery).catch(() => null);
+    if (a?.exigido && !a.logado) throw redirect({ href: "/landing/" });
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
